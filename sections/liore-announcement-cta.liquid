@@ -1,0 +1,236 @@
+{% comment %}
+  Liore Announcement + CTA (Vessel)
+  - Homepage-only via hidden attribute
+  - No color scheme switching
+  - Modern gradient CTA button (configurable)
+  - Reliable hover interaction (no fancy masking/property dependencies)
+{% endcomment %}
+
+{%- assign hide_section = false -%}
+{%- if section.settings.homepage_only and request.page_type != 'index' -%}
+  {%- assign hide_section = true -%}
+{%- endif -%}
+
+<section
+  class="liore-announce"
+  style="
+    --liore-accent: {{ section.settings.accent }};
+    --liore-btn-g1: {{ section.settings.button_grad_1 }};
+    --liore-btn-g2: {{ section.settings.button_grad_2 }};
+    --liore-btn-text: {{ section.settings.button_text }};
+  "
+  {% if hide_section %}hidden{% endif %}
+>
+  <div class="liore-announce__container">
+    <div class="liore-announce__card" role="region" aria-label="Workshop announcement">
+      <div class="liore-announce__content">
+        {% if section.settings.eyebrow != blank %}
+          <span class="liore-announce__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {% endif %}
+
+        {% if section.settings.main_text != blank %}
+          <div class="liore-announce__main">{{ section.settings.main_text | escape }}</div>
+        {% endif %}
+
+        {% if section.settings.sub_text != blank %}
+          <div class="liore-announce__sub">{{ section.settings.sub_text | escape }}</div>
+        {% endif %}
+      </div>
+
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        <a class="liore-announce__btn" href="{{ section.settings.button_link }}">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    .liore-announce{
+      /* Vessel common vars (if available) */
+      --bg: var(--color-background, rgba(0,0,0,0));
+      --fg: var(--color-foreground, #111);
+      --accent: var(--liore-accent, #caa24b);
+
+      background: var(--bg);
+    }
+
+    .liore-announce__container{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px;
+    }
+
+    .liore-announce__card{
+      position: relative;
+      overflow: hidden;
+
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+
+      padding: 14px 14px;
+      border-radius: 18px;
+
+      /* Calm surface */
+      background: rgba(255,255,255,0.90);
+      border: 1px solid rgba(0,0,0,0.06);
+
+      box-shadow:
+        0 10px 28px rgba(0,0,0,0.10),
+        0 1px 0 rgba(255,255,255,0.55) inset;
+    }
+
+    /* Soft accent glow (static, elegant) */
+    .liore-announce__card::after{
+      content:"";
+      position:absolute;
+      inset: -70px -50px auto auto;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle at 30% 30%,
+        rgba(202,162,75,0.40),
+        transparent 65%);
+      opacity: .30;
+      pointer-events:none;
+    }
+
+    .liore-announce__content{ min-width: 0; }
+
+    .liore-announce__eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+
+      font-size: 12px;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      opacity: .76;
+      color: var(--fg);
+      margin-bottom: 6px;
+    }
+
+    .liore-announce__eyebrow::before{
+      content:"";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(202,162,75,0.16);
+    }
+
+    .liore-announce__main{
+      font-size: 15px;
+      line-height: 1.25rem;
+      font-weight: 650;
+      color: var(--fg);
+    }
+
+    .liore-announce__sub{
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.15rem;
+      opacity: .78;
+      color: var(--fg);
+    }
+
+    /* ===== Gradient Button (primary attention driver) ===== */
+    .liore-announce__btn{
+      position: relative;
+      overflow: hidden;
+
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+
+      /* Gradient background */
+      background: linear-gradient(135deg, var(--liore-btn-g1), var(--liore-btn-g2));
+      color: var(--liore-btn-text);
+
+      border: 1px solid rgba(0,0,0,0.10);
+      text-decoration:none;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .01em;
+      white-space: nowrap;
+
+      box-shadow: 0 12px 26px rgba(0,0,0,0.16);
+      transform: translateY(0);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, background-position .25s ease;
+      background-size: 160% 160%;
+      background-position: 10% 50%;
+    }
+
+    /* Optional gloss (very subtle) */
+    .liore-announce__btn::before{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.22), transparent 55%);
+      pointer-events:none;
+      opacity: .55;
+    }
+
+    /* Hover: gradient “moves” + lift */
+    .liore-announce__btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.18);
+      filter: brightness(1.03);
+      background-position: 90% 50%;
+    }
+
+    .liore-announce__btn:active{
+      transform: translateY(0px);
+      filter: brightness(.99);
+    }
+
+    .liore-announce__btn:focus-visible{
+      outline: none;
+      box-shadow:
+        0 0 0 3px rgba(202,162,75,0.32),
+        0 16px 34px rgba(0,0,0,0.18);
+    }
+
+    @media (max-width: 749px){
+      .liore-announce__card{
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+      }
+      .liore-announce__btn{
+        width: 100%;
+        height: 46px;
+      }
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Liore announcement + CTA",
+  "settings": [
+    { "type": "checkbox", "id": "homepage_only", "label": "Show only on homepage", "default": true },
+
+    { "type": "color", "id": "accent", "label": "Accent color (dot/glow)", "default": "#caa24b" },
+
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Workshop" },
+    { "type": "text", "id": "main_text", "label": "Main text", "default": "Our first workshop is now open." },
+    { "type": "text", "id": "sub_text", "label": "Sub text (optional)", "default": "Limited spots · Special opening price" },
+
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Book your seat" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+
+    { "type": "color", "id": "button_grad_1", "label": "Button gradient color 1", "default": "#111111" },
+    { "type": "color", "id": "button_grad_2", "label": "Button gradient color 2", "default": "#caa24b" },
+    { "type": "color", "id": "button_text", "label": "Button text color", "default": "#FFFFFF" }
+  ],
+  "presets": [
+    { "name": "Liore announcement + CTA" }
+  ]
+}
+{% endschema %}

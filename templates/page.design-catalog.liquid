@@ -1,0 +1,488 @@
+{% comment %}
+  Design Catalog Page Template
+  File: templates/page.design-catalog.liquid
+{% endcomment %}
+
+<style>
+.design-catalog-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  font-family: inherit;
+}
+
+.dc-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.dc-intro { color: #555; font-size: 1.05rem; max-width: 60ch; line-height: 1.6; }
+
+/* Filters */
+.dc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: #f6f6f6;
+  border-radius: 10px;
+}
+.dc-filter-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.dc-filter-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #888;
+  margin-right: 0.25rem;
+}
+.dc-filter-buttons { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.dc-btn {
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid #ddd;
+  background: #fff;
+  border-radius: 100px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  color: #333;
+  font-family: inherit;
+}
+.dc-btn:hover { border-color: #aaa; background: #f0f0f0; }
+.dc-btn--active { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.dc-stars { font-size: 0.95rem; letter-spacing: 1px; }
+.dc-filter-meta { margin-left: auto; font-size: 0.85rem; color: #999; }
+
+/* Grid */
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Card */
+.dc-card {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.dc-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.10); }
+.dc-card--hidden { display: none; }
+
+.dc-card__image-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 100%;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+.dc-card__image {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.dc-card:hover .dc-card__image { transform: scale(1.04); }
+.dc-card__image--placeholder {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #bbb; font-size: 0.85rem;
+}
+.dc-card__badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: rgba(0,0,0,0.68);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.04em;
+}
+.dc-card__zoom-hint {
+  position: absolute;
+  bottom: 10px; right: 10px;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 100px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dc-card:hover .dc-card__zoom-hint { opacity: 1; }
+
+/* Card body — stacked rows */
+.dc-card__body { padding: 0.75rem 1rem 0.9rem; display: flex; flex-direction: column; gap: 0; }
+.dc-card__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+.dc-card__row + .dc-card__row {
+  border-top: 1px solid #f0f0f0;
+}
+.dc-card__row-label {
+  font-size: 0.72rem;
+  color: #aaa;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  width: 90px;
+  flex-shrink: 0;
+}
+.dc-card__row-value {
+  font-size: 0.83rem;
+  color: #333;
+}
+.dc-card__difficulty-stars { font-size: 0.85rem; color: #f0a500; letter-spacing: 1px; }
+.dc-card__desc { font-size: 0.8rem; color: #888; line-height: 1.4; margin-top: 2px; }
+
+/* Empty / no-results */
+.dc-empty, .dc-no-results { grid-column: 1 / -1; padding: 3rem; text-align: center; color: #888; font-size: 1rem; }
+.dc-link { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font-family: inherit; font-size: inherit; }
+
+@media (max-width: 600px) {
+  .dc-filters {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 0rem;
+  }
+  .dc-filter-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    width: 100%;
+  }
+  .dc-filter-label { margin-right: 0; }
+  .dc-filter-buttons { gap: 0.35rem; }
+  .dc-btn { padding: 0.28rem 0.7rem; font-size: 0.83rem; }
+  .dc-filter-meta { margin-left: 0; }
+}
+
+/* ── Lightbox ── */
+.dc-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.82);
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.dc-lightbox--open { display: flex; }
+.dc-lightbox__inner {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 560px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.dc-lightbox__image-wrap {
+  width: 100%;
+  max-height: 60vh;
+  overflow: hidden;
+  background: #f0f0f0;
+  flex-shrink: 0;
+}
+.dc-lightbox__image {
+  width: 100%;
+  height: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  display: block;
+}
+.dc-lightbox__body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+}
+.dc-lightbox__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 1rem;
+  letter-spacing: -0.01em;
+}
+.dc-lightbox__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.dc-lightbox__row:last-child { border-bottom: none; }
+.dc-lightbox__row-label {
+  font-size: 0.78rem;
+  color: #aaa;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  width: 110px;
+  flex-shrink: 0;
+}
+.dc-lightbox__row-value { font-size: 0.9rem; color: #222; }
+.dc-lightbox__stars { font-size: 1rem; color: #f0a500; letter-spacing: 2px; }
+.dc-lightbox__close {
+  position: absolute;
+  top: 12px; right: 14px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  width: 32px; height: 32px;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2;
+}
+.dc-lightbox__close:hover { background: rgba(0,0,0,0.8); }
+</style>
+
+<div class="design-catalog-page" id="design-catalog">
+  <div class="dc-header">
+    <h1 class="dc-title">{{ page.title }}</h1>
+    {% if page.content != blank %}
+      <div class="dc-intro">{{ page.content }}</div>
+    {% endif %}
+  </div>
+
+  {%- assign all_designs = shop.metaobjects['design'].values -%}
+  {%- assign frame_types = "20x20 Wooden,20x25 Wooden,Glass Dome" | split: "," -%}
+
+  <div class="dc-filters" id="dc-filters">
+    <div class="dc-filter-group">
+      <span class="dc-filter-label">Lijst</span>
+      <div class="dc-filter-buttons" data-filter="frame_type">
+        <button class="dc-btn dc-btn--active" data-value="">Alle</button>
+        {%- for ft in frame_types -%}
+          <button class="dc-btn" data-value="{{ ft | downcase | replace: ' ', '-' }}">{{ ft }}</button>
+        {%- endfor -%}
+      </div>
+    </div>
+    <div class="dc-filter-group">
+      <span class="dc-filter-label">Moeilijkheid</span>
+      <div class="dc-filter-buttons" data-filter="difficulty">
+        <button class="dc-btn dc-btn--active" data-value="">Alle</button>
+        <button class="dc-btn" data-value="1" aria-label="1 ster"><span class="dc-stars">★☆☆</span></button>
+        <button class="dc-btn" data-value="2" aria-label="2 sterren"><span class="dc-stars">★★☆</span></button>
+        <button class="dc-btn" data-value="3" aria-label="3 sterren"><span class="dc-stars">★★★</span></button>
+      </div>
+    </div>
+    <div class="dc-filter-meta">
+      <span id="dc-count">{{ all_designs.count }} ontwerpen</span>
+    </div>
+  </div>
+
+  <div class="dc-grid" id="dc-grid">
+    {%- for design in all_designs -%}
+      {%- assign d_number    = design.design_number -%}
+      {%- assign d_image     = design.image -%}
+      {%- assign d_frame     = design.frame_type -%}
+      {%- assign d_diff      = design.difficulty -%}
+      {%- assign d_desc      = design.description -%}
+      {%- assign d_frame_key = d_frame | downcase | replace: ' ', '-' -%}
+      {%- assign d_diff_int  = d_diff | times: 1 -%}
+      {%- assign d_img_url   = d_image | image_url: width: 1200 -%}
+
+      <div class="dc-card"
+           data-frame="{{ d_frame_key }}"
+           data-difficulty="{{ d_diff_int }}"
+           data-number="{{ d_number }}"
+           data-frame-label="{{ d_frame }}"
+           data-diff-int="{{ d_diff_int }}"
+           data-desc="{{ d_desc | escape }}"
+           data-img="{{ d_img_url }}"
+           role="button"
+           tabindex="0"
+           aria-label="Bekijk ontwerp {{ d_number }}">
+
+        <div class="dc-card__image-wrap">
+          {%- if d_image != blank -%}
+            <img
+              src="{{ d_image | image_url: width: 600 }}"
+              alt="Ontwerp {{ d_number }}"
+              loading="lazy"
+              width="600" height="600"
+              class="dc-card__image"
+            >
+          {%- else -%}
+            <div class="dc-card__image--placeholder"><span>Geen afbeelding</span></div>
+          {%- endif -%}
+          <div class="dc-card__badge">Ontwerp {{ d_number }}</div>
+          <div class="dc-card__zoom-hint">Vergroot ↗</div>
+        </div>
+
+        <div class="dc-card__body">
+          <div class="dc-card__row">
+            <span class="dc-card__row-label">Lijst</span>
+            <span class="dc-card__row-value">{{ d_frame }}</span>
+          </div>
+          <div class="dc-card__row">
+            <span class="dc-card__row-label">Moeilijkheid</span>
+            <span class="dc-card__difficulty-stars">
+              {%- for i in (1..3) -%}{%- if i <= d_diff_int -%}★{%- else -%}☆{%- endif -%}{%- endfor -%}
+            </span>
+          </div>
+          {%- if d_desc != blank -%}
+          <div class="dc-card__row">
+            <span class="dc-card__row-label">Omschrijving</span>
+            <span class="dc-card__desc">{{ d_desc }}</span>
+          </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- else -%}
+      <p class="dc-empty">Geen ontwerpen gevonden. Voeg ontwerpen toe via <strong>Content → Metaobjects → Design</strong>.</p>
+    {%- endfor -%}
+  </div>
+
+  <p class="dc-no-results" id="dc-no-results" style="display:none;">
+    Geen ontwerpen gevonden voor deze filters. <button class="dc-link" id="dc-reset">Filters wissen</button>
+  </p>
+</div>
+
+<!-- Lightbox -->
+<div class="dc-lightbox" id="dc-lightbox" role="dialog" aria-modal="true" aria-label="Ontwerp detail">
+  <div class="dc-lightbox__inner">
+    <button class="dc-lightbox__close" id="dc-lightbox-close" aria-label="Sluiten">✕</button>
+    <div class="dc-lightbox__image-wrap">
+      <img src="" alt="" class="dc-lightbox__image" id="dc-lightbox-img">
+    </div>
+    <div class="dc-lightbox__body">
+      <h2 class="dc-lightbox__title" id="dc-lightbox-title"></h2>
+      <div id="dc-lightbox-rows"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Filters ── */
+  var grid         = document.getElementById('dc-grid');
+  var noResults    = document.getElementById('dc-no-results');
+  var countEl      = document.getElementById('dc-count');
+  var resetBtn     = document.getElementById('dc-reset');
+  var filterGroups = document.querySelectorAll('.dc-filter-buttons[data-filter]');
+  var active = { frame_type: '', difficulty: '' };
+
+  function applyFilters() {
+    var cards = grid.querySelectorAll('.dc-card');
+    var visible = 0;
+    cards.forEach(function (card) {
+      var frameMatch = !active.frame_type || card.dataset.frame === active.frame_type;
+      var diffMatch  = !active.difficulty  || card.dataset.difficulty === active.difficulty;
+      var show = frameMatch && diffMatch;
+      card.classList.toggle('dc-card--hidden', !show);
+      if (show) visible++;
+    });
+    countEl.textContent = visible + (visible === 1 ? ' ontwerp' : ' ontwerpen');
+    noResults.style.display = visible === 0 ? '' : 'none';
+  }
+
+  filterGroups.forEach(function (group) {
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('.dc-btn');
+      if (!btn) return;
+      group.querySelectorAll('.dc-btn').forEach(function (b) { b.classList.remove('dc-btn--active'); });
+      btn.classList.add('dc-btn--active');
+      active[group.dataset.filter] = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      active.frame_type = '';
+      active.difficulty = '';
+      filterGroups.forEach(function (group) {
+        group.querySelectorAll('.dc-btn').forEach(function (b) { b.classList.remove('dc-btn--active'); });
+        group.querySelector('[data-value=""]').classList.add('dc-btn--active');
+      });
+      applyFilters();
+    });
+  }
+
+  /* ── Lightbox ── */
+  var lightbox      = document.getElementById('dc-lightbox');
+  var lbImg         = document.getElementById('dc-lightbox-img');
+  var lbTitle       = document.getElementById('dc-lightbox-title');
+  var lbRows        = document.getElementById('dc-lightbox-rows');
+  var lbClose       = document.getElementById('dc-lightbox-close');
+
+  function starsHtml(n) {
+    var s = '';
+    for (var i = 1; i <= 3; i++) s += i <= n ? '★' : '☆';
+    return s;
+  }
+
+  function openLightbox(card) {
+    var number   = card.dataset.number   || '';
+    var img      = card.dataset.img      || '';
+    var frame    = card.dataset.frameLabel || '';
+    var diff     = parseInt(card.dataset.diffInt, 10) || 0;
+    var desc     = card.dataset.desc     || '';
+
+    lbImg.src = img;
+    lbImg.alt = 'Ontwerp ' + number;
+    lbTitle.textContent = 'Ontwerp ' + number;
+
+    var html = '';
+    html += '<div class="dc-lightbox__row"><span class="dc-lightbox__row-label">Lijst</span><span class="dc-lightbox__row-value">' + frame + '</span></div>';
+    html += '<div class="dc-lightbox__row"><span class="dc-lightbox__row-label">Moeilijkheid</span><span class="dc-lightbox__stars">' + starsHtml(diff) + '</span></div>';
+    if (desc) {
+      html += '<div class="dc-lightbox__row"><span class="dc-lightbox__row-label">Omschrijving</span><span class="dc-lightbox__row-value">' + desc + '</span></div>';
+    }
+    lbRows.innerHTML = html;
+
+    lightbox.classList.add('dc-lightbox--open');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('dc-lightbox--open');
+    document.body.style.overflow = '';
+  }
+
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.dc-card');
+    if (card) openLightbox(card);
+  });
+
+  grid.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var card = e.target.closest('.dc-card');
+      if (card) { e.preventDefault(); openLightbox(card); }
+    }
+  });
+
+  lbClose.addEventListener('click', closeLightbox);
+
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+}());
+</script>

@@ -1,0 +1,372 @@
+{% doc %}
+  @prompt
+    a section with title and rich text area, where a nice animation of vitrail stained glasses moved when we scroll down or up
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-vitrail-section-{{ ai_gen_id }} {
+    position: relative;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: {{ block.settings.section_padding }}px 20px;
+    background-color: {{ block.settings.background_color }};
+    overflow: hidden;
+    display: block;
+  }
+
+  .ai-vitrail-content-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-vitrail-title-{{ ai_gen_id }} {
+    color: {{ block.settings.title_color }};
+    font-size: {{ block.settings.title_size }}px;
+    margin: 0 0 20px;
+  }
+
+  .ai-vitrail-text-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.text_size }}px;
+    line-height: 1.6;
+  }
+
+  .ai-vitrail-glass-container-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }} {
+    position: absolute;
+    opacity: {{ block.settings.glass_opacity | divided_by: 100.0 }};
+    will-change: transform;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(1) {
+    top: 10%;
+    left: 5%;
+    width: 80px;
+    height: 120px;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(2) {
+    top: 30%;
+    right: 8%;
+    width: 100px;
+    height: 100px;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(3) {
+    bottom: 15%;
+    left: 10%;
+    width: 90px;
+    height: 110px;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(4) {
+    top: 50%;
+    left: 15%;
+    width: 70px;
+    height: 90px;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(5) {
+    bottom: 25%;
+    right: 12%;
+    width: 85px;
+    height: 95px;
+  }
+
+  .ai-vitrail-glass-{{ ai_gen_id }}:nth-child(6) {
+    top: 20%;
+    left: 50%;
+    width: 75px;
+    height: 105px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-vitrail-section-{{ ai_gen_id }} {
+      padding: {{ block.settings.section_padding | times: 0.6 }}px 16px;
+    }
+
+    .ai-vitrail-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.6 }}px;
+    }
+
+    .ai-vitrail-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.text_size | times: 0.9 }}px;
+    }
+
+    .ai-vitrail-glass-{{ ai_gen_id }} {
+      transform: scale(0.7);
+    }
+  }
+{% endstyle %}
+
+<vitrail-scroll-{{ ai_gen_id }}
+  class="ai-vitrail-section-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+  data-scroll-speed="{{ block.settings.scroll_speed }}"
+>
+  <div class="ai-vitrail-glass-container-{{ ai_gen_id }}">
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 0L80 30V90L40 120L0 90V30L40 0Z" fill="{{ block.settings.glass_color_1 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <path d="M40 30L60 45V75L40 90L20 75V45L40 30Z" fill="{{ block.settings.glass_color_2 }}" opacity="0.6"/>
+    </svg>
+
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="{{ block.settings.glass_color_2 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <circle cx="50" cy="50" r="30" fill="{{ block.settings.glass_color_3 }}" opacity="0.7"/>
+      <circle cx="50" cy="50" r="15" fill="{{ block.settings.glass_color_1 }}" opacity="0.5"/>
+    </svg>
+
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 90 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M45 0L90 27.5V82.5L45 110L0 82.5V27.5L45 0Z" fill="{{ block.settings.glass_color_3 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <rect x="25" y="35" width="40" height="40" fill="{{ block.settings.glass_color_1 }}" opacity="0.6"/>
+    </svg>
+
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 70 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M35 0L70 22.5V67.5L35 90L0 67.5V22.5L35 0Z" fill="{{ block.settings.glass_color_1 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <path d="M35 20L55 32.5V57.5L35 70L15 57.5V32.5L35 20Z" fill="{{ block.settings.glass_color_3 }}" opacity="0.5"/>
+    </svg>
+
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 85 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="81" height="91" rx="8" fill="{{ block.settings.glass_color_2 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <circle cx="42.5" cy="47.5" r="25" fill="{{ block.settings.glass_color_1 }}" opacity="0.6"/>
+    </svg>
+
+    <svg class="ai-vitrail-glass-{{ ai_gen_id }}" viewBox="0 0 75 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M37.5 0L75 26.25V78.75L37.5 105L0 78.75V26.25L37.5 0Z" fill="{{ block.settings.glass_color_3 }}" stroke="{{ block.settings.glass_stroke_color }}" stroke-width="2"/>
+      <path d="M37.5 25L60 40V65L37.5 80L15 65V40L37.5 25Z" fill="{{ block.settings.glass_color_2 }}" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <div class="ai-vitrail-content-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <h2 class="ai-vitrail-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+    {% endif %}
+
+    {% if block.settings.text != blank %}
+      <div class="ai-vitrail-text-{{ ai_gen_id }}">{{ block.settings.text }}</div>
+    {% endif %}
+  </div>
+</vitrail-scroll-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class VitrailScroll{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.glasses = [];
+        this.scrollSpeed = parseFloat(this.dataset.scrollSpeed) || 0.5;
+        this.lastScrollY = window.scrollY;
+      }
+
+      connectedCallback() {
+        this.glasses = Array.from(this.querySelectorAll('.ai-vitrail-glass-{{ ai_gen_id }}'));
+        this.handleScroll = this.handleScroll.bind(this);
+        window.addEventListener('scroll', this.handleScroll, { passive: true });
+        this.handleScroll();
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('scroll', this.handleScroll);
+      }
+
+      handleScroll() {
+        const rect = this.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        const scrollDirection = window.scrollY > this.lastScrollY ? 1 : -1;
+        this.lastScrollY = window.scrollY;
+
+        if (rect.top < windowHeight && rect.bottom > 0) {
+          const scrollProgress = (windowHeight - rect.top) / (windowHeight + rect.height);
+          
+          this.glasses.forEach(function(glass, index) {
+            const speed = this.scrollSpeed * (1 + index * 0.2);
+            const direction = index % 2 === 0 ? 1 : -1;
+            const translateY = scrollProgress * 100 * speed * direction * scrollDirection;
+            const translateX = scrollProgress * 50 * speed * (index % 3 === 0 ? 1 : -1);
+            const rotate = scrollProgress * 45 * direction;
+            
+            glass.style.transform = 'translate(' + translateX + 'px, ' + translateY + 'px) rotate(' + rotate + 'deg)';
+          }.bind(this));
+        }
+      }
+    }
+
+    customElements.define('vitrail-scroll-{{ ai_gen_id }}', VitrailScroll{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Vitrail stained glass",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Handcrafted Artistry"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Discover the beauty of traditional stained glass techniques combined with modern design sensibilities.</p>"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 20,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#f9f8f6"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Stained glass"
+    },
+    {
+      "type": "color",
+      "id": "glass_color_1",
+      "label": "Glass color 1",
+      "default": "#FF6B6B"
+    },
+    {
+      "type": "color",
+      "id": "glass_color_2",
+      "label": "Glass color 2",
+      "default": "#4ECDC4"
+    },
+    {
+      "type": "color",
+      "id": "glass_color_3",
+      "label": "Glass color 3",
+      "default": "#FFE66D"
+    },
+    {
+      "type": "color",
+      "id": "glass_stroke_color",
+      "label": "Glass outline",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass opacity",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "Scroll speed",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "name": "Vitrail stained glass"
+    }
+  ]
+}
+{% endschema %}
